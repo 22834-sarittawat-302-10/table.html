@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบเก็บข้อมูลตาราง</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-100 p-6">
+
+    <div class="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow-md">
+        <h2 class="text-2xl font-bold mb-6 text-gray-800 text-center">📋 ระบบบันทึกข้อมูลในตาราง</h2>
+        
+        <form id="dataForm" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div>
+                <label class="block text-sm font-medium text-gray-700">ชื่อ-นามสกุล</label>
+                <input type="text" id="name" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">อีเมล</label>
+                <input type="email" id="email" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700">เบอร์โทรศัพท์</label>
+                <input type="tel" id="phone" required class="mt-1 block w-full p-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+            <div class="md:col-span-3 text-right">
+                <button type="submit" class="w-full md:w-auto px-6 py-2 bg-blue-600 text-white font-semibold rounded-md shadow hover:bg-blue-700 transition duration-200">
+                    ➕ เพิ่มข้อมูล
+                </button>
+            </div>
+        </form>
+
+        <hr class="mb-6 border-gray-200">
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200 text-left text-sm text-gray-600">
+                <thead class="bg-gray-50 text-gray-700 uppercase font-semibold">
+                    <tr>
+                        <th class="px-6 py-3">ชื่อ-นามสกุล</th>
+                        <th class="px-6 py-3">อีเมล</th>
+                        <th class="px-6 py-3">เบอร์โทรศัพท์</th>
+                        <th class="px-6 py-3 text-center">จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody" class="divide-y divide-gray-200 bg-white">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // ดึงองค์ประกอบต่าง ๆ จาก DOM
+        const dataForm = document.getElementById('dataForm');
+        const tableBody = document.getElementById('tableBody');
+
+        // โหลดข้อมูลเก่าจาก LocalStorage (ถ้ามี)
+        let savedData = JSON.parse(localStorage.getItem('tableData')) || [];
+
+        // ฟังก์ชันสำหรับแสดงผลข้อมูลในตาราง
+        function renderTable() {
+            tableBody.innerHTML = '';
+            
+            if (savedData.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="4" class="px-6 py-4 text-center text-gray-400">ยังไม่มีข้อมูลในระบบ</td></tr>`;
+                return;
+            }
+
+            savedData.forEach((item, index) => {
+                const row = document.createElement('tr');
+                row.className = "hover:bg-gray-50";
+                row.innerHTML = `
+                    <td class="px-6 py-4 font-medium text-gray-900">${item.name}</td>
+                    <td class="px-6 py-4">${item.email}</td>
+                    <td class="px-6 py-4">${item.phone}</td>
+                    <td class="px-6 py-4 text-center">
+                        <button onclick="deleteData(${index})" class="text-red-600 hover:text-red-900 font-semibold focus:outline-none">
+                            🗑️ ลบ
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // ฟังก์ชันสำหรับเพิ่มข้อมูลใหม่
+        dataForm.addEventListener('submit', function(e) {
+            e.preventDefault(); // ป้องกันหน้าเว็บรีเฟรช
+
+            const newData = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value
+            };
+
+            savedData.push(newData);
+            localStorage.setItem('tableData', JSON.stringify(savedData)); // เซฟลงเครื่อง
+            
+            renderTable(); // อัปเดตตาราง
+            dataForm.reset(); // ล้างข้อมูลในฟอร์ม
+        });
+
+        // ฟังก์ชันสำหรับลบข้อมูล
+        function deleteData(index) {
+            if (confirm('คุณแน่ใจใช่ไหมที่จะลบข้อมูลนี้?')) {
+                savedData.splice(index, 1);
+                localStorage.setItem('tableData', JSON.stringify(savedData)); // อัปเดตข้อมูลในเครื่อง
+                renderTable(); // อัปเดตตาราง
+            }
+        }
+
+        // สั่งให้แสดงตารางตอนเปิดเว็บครั้งแรก
+        renderTable();
+    </script>
+</body>
+</html>
